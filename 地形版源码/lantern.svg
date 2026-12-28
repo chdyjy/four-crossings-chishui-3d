@@ -1,0 +1,59 @@
+<svg class="lantern" viewBox="0 0 620 780" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="原创马灯示意，灯焰照亮玻璃和金属护架">
+<defs>
+ <linearGradient id="brass"><stop stop-color="#080c0f"/><stop offset=".04" stop-color="#392a21"/><stop offset=".12" stop-color="#977347"/><stop offset=".2" stop-color="#453427"/><stop offset=".4" stop-color="#201d1b"/><stop offset=".62" stop-color="#0a1216"/><stop offset=".85" stop-color="#211d1b"/><stop offset=".96" stop-color="#815132"/><stop offset="1" stop-color="#151316"/></linearGradient>
+ <linearGradient id="foot" x2="0" y2="1"><stop stop-color="#130e0a"/><stop offset=".23" stop-color="#432919"/><stop offset=".32" stop-color="#865431"/><stop offset=".37" stop-color="#2d211b"/><stop offset=".84" stop-color="#0c1415"/><stop offset="1" stop-color="#503421"/></linearGradient>
+ <linearGradient id="glass" x2="0" y2="1"><stop stop-color="#443021"/><stop offset=".15" stop-color="#895527" stop-opacity=".33"/><stop offset=".4" stop-color="#ef963e" stop-opacity=".23"/><stop offset=".85" stop-color="#ffb027" stop-opacity=".55"/><stop offset="1" stop-color="#653814"/></linearGradient>
+ <linearGradient id="wire"><stop stop-color="#18181a"/><stop offset=".23" stop-color="#9b6236"/><stop offset=".4" stop-color="#ffd582"/><stop offset=".67" stop-color="#a05a20"/><stop offset="1" stop-color="#1e1611"/></linearGradient>
+ <radialGradient id="aura"><stop stop-color="#ffcf63" stop-opacity=".84"/><stop offset=".25" stop-color="#ea8321" stop-opacity=".6"/><stop offset=".55" stop-color="#df680a" stop-opacity=".2"/><stop offset="1" stop-color="#d0651b" stop-opacity="0"/></radialGradient>
+ <radialGradient id="fire"><stop stop-color="#fffde6"/><stop offset=".24" stop-color="#ffe88f"/><stop offset=".6" stop-color="#ff9620" stop-opacity=".62"/><stop offset="1" stop-color="#e65700" stop-opacity="0"/></radialGradient>
+ <linearGradient id="flame" x2="0" y2="1"><stop stop-color="#ffb51f"/><stop offset=".3" stop-color="#fff59a"/><stop offset=".75" stop-color="#fffde4"/><stop offset="1" stop-color="#fda018"/></linearGradient>
+ <filter id="soft" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="9"/></filter>
+ <path id="side" d="M188 599Q153 593 153 552L153 332Q151 288 185 268L244 231"/>
+ <path id="hook" d="M153 352Q102 185 177 117Q210 83 270 69Q279 67 285 53C299 26 326 29 339 55Q346 69 370 76Q558 122 467 352"/>
+ <path id="cage" d="M185 294C183 398 422 412 430 561"/>
+ <g id="rail">
+  <use href="#side" stroke="#14130f" stroke-width="31"/><use href="#side" stroke="#795337" stroke-width="23"/><use href="#side" stroke="#201b18" stroke-width="19"/><use href="#side" transform="translate(8 0)" stroke="#f5a344" stroke-width="3.1"/><use href="#side" transform="translate(-9 0)" stroke="#645641" stroke-width="3"/>
+  <circle cx="151" cy="338" r="16" fill="url(#brass)" stroke="#8c5c38" stroke-width="2"/><circle cx="151" cy="338" r="7" fill="#271b17" stroke="#b18659" stroke-width="1.8"/>
+ </g>
+</defs>
+<ellipse cx="310" cy="676" rx="308" ry="86" fill="url(#aura)" opacity=".5"/>
+<ellipse cx="328" cy="677" rx="201" ry="22" fill="#01070a" opacity=".93" filter="url(#soft)"/>
+<ellipse cx="310" cy="433" rx="308" ry="321" fill="url(#aura)"/>
+<g stroke-linecap="round" fill="none">
+ <use href="#hook" stroke="#090e0f" stroke-width="9"/><use href="#hook" stroke="#a17b4e" stroke-width="3.2"/><use href="#hook" transform="translate(0 -2)" stroke="#ccb382" stroke-width=".95"/>
+ <use href="#rail"/><use href="#rail" transform="translate(620 0) scale(-1 1)"/>
+</g>
+<path d="M222 300Q239 325 205 405C175 477 185 536 228 555Q310 574 392 555C436 533 443 474 415 405Q381 325 398 300Z" fill="url(#glass)" stroke="#e9b357" stroke-width="3"/>
+<ellipse cx="310" cy="456" rx="148" ry="180" fill="url(#fire)"/>
+<path d="M245 318Q253 345 225 424Q198 481 227 520" fill="none" stroke="#fff5ba" stroke-width="11" opacity=".56"/>
+<path d="M377 326Q377 367 406 447M413 456Q425 500 400 532M230 368L211 414" stroke="#fff5c5" stroke-width="3.3" opacity=".72"/>
+<g fill="url(#brass)" stroke="#875935" stroke-width="2">
+ <ellipse cx="310" cy="211" rx="66" ry="22"/>
+ <path d="M253 214Q310 200 367 214L369 248H251Z"/>
+ <path d="M240 241Q310 251 380 241L431 285Q310 306 189 285Z"/>
+ <path d="M189 285Q310 303 431 285L423 302Q310 322 197 302Z"/>
+ <path d="M247 189L267 165Q310 156 353 165L373 189Z"/>
+ <rect x="241" y="185" width="138" height="13" rx="6"/>
+ <path d="M298 161V142A17 17 0 1 1 322 142V161H315V139A11 11 0 1 0 305 139V161Z"/>
+</g>
+<path d="M191 289Q310 311 429 289M205 303Q310 318 415 303" fill="none" stroke="url(#wire)" stroke-width="4"/>
+<path stroke="#080d0c" stroke-width="7" stroke-linecap="round" d="M267 221v13m14-12v13m14-12v13m14-12v13m14-14v13m14-14v13m14-15v13"/>
+<path fill="#6a2b06" d="M302 511L304 485H319L320 513Z"/>
+<path fill="url(#flame)" d="M309 492C267 459 325 415 303 374C334 397 329 423 338 454Q345 482 309 492"/>
+<path fill="#fff" d="M308 481C298 459 317 443 316 422Q337 466 308 481"/>
+<path d="M281 507L294 493Q310 490 326 493L339 507L345 535H275Z" fill="url(#brass)" stroke="#dda347" stroke-width="2"/>
+<path d="M273 510H347M265 532H355" stroke="#f8ac44" stroke-width="5"/>
+<g fill="none">
+ <use href="#cage" stroke="#28190e" stroke-width="6"/><use href="#cage" stroke="url(#wire)" stroke-width="2.8"/>
+ <use href="#cage" transform="translate(620 0) scale(-1 1)" stroke="#322012" stroke-width="6"/><use href="#cage" transform="translate(620 0) scale(-1 1)" stroke="url(#wire)" stroke-width="2.8"/>
+</g>
+<g stroke="#916033" stroke-width="2">
+ <path d="M192 548Q310 530 428 548L409 579Q310 600 211 579Z" fill="url(#brass)"/>
+ <path fill="url(#foot)" d="M208 573Q310 590 412 573L427 591Q477 609 471 648L477 661Q478 686 310 686Q142 686 143 661L149 648Q143 609 193 591Z"/>
+ <path d="M150 649Q310 674 470 649L477 666Q310 698 143 666Z" fill="url(#brass)"/>
+ <circle cx="396" cy="596" r="22" fill="url(#brass)"/><circle cx="396" cy="596" r="13" fill="#1b1916"/>
+ <path d="M168 615L153 597L189 577L199 597Z" fill="url(#brass)"/>
+</g>
+<path fill="none" stroke="url(#wire)" stroke-width="4" d="M194 548Q310 568 426 548M151 649Q310 675 469 649"/>
+<ellipse cx="310" cy="449" rx="180" ry="213" fill="url(#aura)" opacity=".32"/>
+</svg>

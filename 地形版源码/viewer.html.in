@@ -1,0 +1,306 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'">
+<title>四渡赤水 · 实景地形沙盘</title>
+<style>
+*{box-sizing:border-box}
+:root{--gold:#f4d59c;--ivory:#fff8e8;--gap:clamp(20px,3.5vw,78px);--size:clamp(15px,1.32vw,25px)}
+body{margin:0;background:#0b1c20;color:var(--ivory);font:var(--size)/1.5 system-ui,"PingFang SC","Microsoft YaHei",sans-serif;overflow:hidden}
+button,a{font:inherit;color:inherit;cursor:pointer}
+button{background:none;border:0;display:inline-flex;justify-content:center;align-items:center;gap:.38em;min-height:38px;border-radius:6px;padding:.32em .64em;white-space:nowrap}
+button:hover,button:focus-visible,button[aria-pressed=true]{background:#fff2cb24;color:var(--gold)}
+button:disabled{opacity:.35;cursor:default}
+canvas,.scrim{width:100%;height:100%;position:fixed;inset:0}
+#map{touch-action:none;cursor:grab}#map:active{cursor:grabbing}
+.scrim,#labels,header,#legend,#compass,#scale{pointer-events:none}
+.scrim{background:linear-gradient(180deg,#08171cbb,transparent 26%,transparent 67%,#06161bc4 84%,#071417 100%),radial-gradient(ellipse 57% 42% at 0 4%,#07171ae3,transparent),radial-gradient(ellipse at center,transparent 50%,#0713185c)}
+header{position:fixed;left:var(--gap);top:4.1%;text-shadow:0 2px 7px #031517;max-width:68%}
+#date{display:inline-block;color:var(--gold);font-size:.95em;letter-spacing:.08em;font-weight:600}
+#date:before{content:"";display:inline-block;background:#df5c43;width:1.7em;height:3px;vertical-align:middle;margin-right:.8em}
+h1{font:700 clamp(32px,3.6vw,78px)/1.2 "Songti SC","STSong","SimSun",serif;margin:.2em 0;letter-spacing:.07em}
+#caption{font-weight:500;max-width:31em;line-height:1.55;letter-spacing:.025em}
+svg{display:block;width:1.22em;height:1.22em;fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:1.65}
+#compass{position:fixed;right:calc(var(--gap) + 5px);top:18%;width:3.2em;height:3.2em;text-shadow:1px 1px 5px #04181a}
+#compass svg{width:100%;height:100%;filter:drop-shadow(0 2px 2px #081e23)}
+#legend,#scale{position:fixed;bottom:calc(6.2em + 5.4%);display:flex;align-items:center;gap:1.45em;text-shadow:1px 2px 4px #000}
+#legend{left:var(--gap)}#scale{right:var(--gap);gap:.8em}
+#legend span,#scale span{font-size:.83em;font-weight:500;display:flex;gap:.5em;align-items:center}
+#legend i{width:1.7em;height:0;border-top:4px solid #ff6549;box-shadow:0 1px 3px #071116}
+#legend .gold{border-top:3px dashed #ffda7b}#legend .blue{border-color:#91caff;border-top-width:6px}#scale i{height:6px;border:solid #fff;border-width:0 1px 1px}
+footer{position:fixed;bottom:2.2%;left:var(--gap);right:var(--gap);text-shadow:0 1px 4px #021318}
+#resume{display:none;position:fixed;right:12px;bottom:12px;background:#0b1b1fbd}
+.clean footer,.clean #tools,.clean #legend,.clean #scale,.clean header,.clean .scrim{display:none}
+.clean #resume{display:flex;opacity:.42}.clean #resume:hover{opacity:1}
+dialog,#fallback{background:#12272a;color:#fdf3db;border:1px solid #dfd2a64a;max-width:min(92vw,660px);padding:1.5em 1.7em;border-radius:14px;max-height:84%;overflow:auto;font-size:clamp(15px,1.21vw,20px)}
+dialog::backdrop{background:#030d10ad}dialog h2,dialog h3{margin:0 0 .6em;color:var(--gold)}
+dialog p{margin:.6em 0}dialog button{float:right;background:#f4d59c1c}
+summary{cursor:pointer;color:var(--gold)}pre{white-space:pre-wrap;font:12px/1.6 monospace}
+#loading,#fallback{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);z-index:10}
+#fallback{width:min(90vw,630px)}#fallback a{color:var(--gold)}
+body:not(.ready) .ui,body:not(.ready) footer,body:not(.ready) header,body:not(.ready) #tools{visibility:hidden}
+.large #caption,.large #date,.large #legend span,.large #chapters button{font-size:1.15em}
+@media(max-width:720px),(max-height:520px){
+ :root{--gap:14px;--size:14px}header{top:15px;max-width:96%}h1{font-size:clamp(23px,4.5vw,30px);margin:.32em 0 .24em}#caption{max-width:91vw;font-size:14px;line-height:1.4}
+ #date{font-size:12px}#date:before{width:1em}#compass{top:25%;width:34px;height:34px;right:9px}.large #caption{font-size:15px}.large #date{font-size:12px}
+}
+@media(max-height:520px){#caption{display:none}}
+[hidden]{display:none!important}
+#filmTools{position:fixed;bottom:4%;right:var(--gap);display:none;gap:4px;padding:3px;background:#071719a3;border-radius:6px;font-size:.83em}
+.film #filmTools{display:flex}
+.film #scale,.film #legend,.film .ui,.film footer,.film #tools,.film #caption,.film #opening,.film #resume,.film #labels{display:none}
+.film header{display:block;top:8%;left:6%;max-width:90%;text-shadow:0 2px 18px #001a20,0 1px 4px #03151a}
+.film h1{font-size:clamp(40px,5.7vw,96px);letter-spacing:.16em}
+.film .scrim{display:block;background:linear-gradient(170deg,#031419ab,transparent 36%),linear-gradient(0deg,#0616195c,transparent 22%)}
+.film #map{cursor:default}
+@media(prefers-reduced-motion:no-preference){
+ .arrived header,.arrived footer,.arrived .ui,.arrived #tools,.arrived #labels{animation:unveil .45s ease-out}
+ @keyframes unveil{from{opacity:0}}
+}
+#sources{overflow-wrap:anywhere}#sources p{font-size:.92em}
+#storyBtn{position:absolute;top:100%;left:0;pointer-events:auto;border:1px solid #f3d69788;color:#ffe1a9;background:#0b2223ea;margin-top:.72em;padding:.4em .8em;font-size:.92em;border-radius:4px}
+#storyBtn:hover{background:#244643}
+#storyBtn small,#returnMap small{font-size:.78em;border:1px solid #e8d3ab70;border-radius:3px;line-height:1.4;padding:0 .34em;margin-left:.3em}
+.reading #labels,.reading #tools,.reading .ui,.reading #legend,.reading #scale,.reading footer,.reading header,.reading #resume,.reading .scrim{visibility:hidden}
+#story{position:fixed;inset:0;overflow:auto;background:#061315de;color:#fcf5df;z-index:6;--side:5.2vw;--ink:#ffdaa1;--body:clamp(18px,min(1.8vw,3.25vh),42px);--label:clamp(14px,min(1.4vw,2.4vh),29px)}
+#story[data-view=night]{background:radial-gradient(ellipse 35% 52% at 74% 55%,#ad5d2040,transparent),linear-gradient(100deg,#050f15fc 8%,#081721e8 53%,#08151ac9),linear-gradient(0deg,#000c,transparent)}
+#story[data-view=bank]{background:linear-gradient(90deg,#102426fa,#102426cc 90%)}
+#story[data-view=dispatch]{background:radial-gradient(ellipse 52% 75% at 80% 40%,#162d2b9e,transparent),linear-gradient(105deg,#050f14fa,#102a2cba)}
+#story article{display:flex;align-items:center;justify-content:space-between;position:relative;padding:9vh var(--side) 10vh;min-height:100%;gap:2vw}
+.storyHead,.storySource{display:flex;justify-content:space-between;align-items:center;font-size:var(--label);position:absolute;left:var(--side);right:var(--side);gap:1em}
+.storyHead{z-index:1;top:3vh;letter-spacing:.09em;color:var(--ink)}
+#returnMap{border:1px solid #e7d6ae66;color:#ffefd3;font-size:.95em;min-height:35px}
+.storySource{color:#e0ddcd;bottom:3.8vh;font-size:calc(var(--label)*.91);padding-top:.83em;border-top:1px solid #d4c29e40}
+#story h2{font:700 clamp(31px,min(4vw,7vh),90px)/1.28 "Songti SC","STSong","SimSun",serif;letter-spacing:.074em;margin:.28em 0}
+#story p{line-height:1.72;margin:1.05em 0 0;color:#f0efe9;font-size:var(--body);text-wrap:pretty}
+.storyDate,.location{font-size:calc(var(--label)*1.06);color:var(--ink);letter-spacing:.09em}
+.location{color:#d7d9d0;letter-spacing:.15em}
+#story .lantern{width:42vw;height:75vh;max-width:48%;position:relative;stroke:none;fill:none;flex:none}
+.nightCopy{margin-left:2vw}
+#bank figure{width:61vw;position:relative;flex:none;margin:0}
+#bank img{width:100%;height:auto;max-height:65vh;display:block;object-fit:contain}
+#bank figcaption{font-size:calc(var(--label)*.89);color:#dedcd2;margin-top:.75em;letter-spacing:.075em;text-align:right}
+#bank p{max-width:13em}
+.wireCopy{margin:0 auto;text-align:center}
+#dispatch h2{font:500 clamp(23px,min(2.4vw,4.6vh),56px)/1.4 system-ui,sans-serif;letter-spacing:.08em;margin:.6em auto 1.35em}
+#dispatch blockquote{margin:0;font:600 clamp(26px,min(3.45vw,6.5vh),86px)/1.5 "Songti SC","STSong","SimSun",serif;letter-spacing:.065em}
+#dispatch strong{display:block;font:700 clamp(50px,min(8vw,14vh),210px)/1.35 "Songti SC","STSong","SimSun",serif;color:var(--ink);letter-spacing:.2em;padding-left:.2em;margin-top:.16em}
+.large #story{--body:clamp(19px,min(2.05vw,3.7vh),48px);--label:clamp(15px,min(1.5vw,2.5vh),32px)}
+@media(prefers-reduced-motion:no-preference){#story:not([hidden]){animation:unveil .35s ease-out}}
+@media(max-aspect-ratio:1/1),(max-width:680px) and (orientation:portrait){
+ #story,.large #story{--side:5vw;--body:clamp(15px,3.95vw,24px);--label:clamp(13px,3.4vw,20px)}
+ #story article{display:flex;flex-direction:column;justify-content:center;align-items:stretch;min-height:100%;padding:calc(5vh + 45px) var(--side) 3vh;gap:1.3vh}
+ #story .lantern{order:-1;align-self:center;width:90%;height:clamp(175px,34vh,45vw);max-width:100%}
+ #story[data-view=night]{background:radial-gradient(ellipse 45% 27% at 50% 26%,#ac510d44,transparent),#08151df1}
+ #story h2{font-size:clamp(26px,7.3vw,49px)}
+ #story p{margin-top:.6em;line-height:1.55}
+ .wide{display:none}.nightCopy{margin:0}
+ .storyHead{letter-spacing:0;gap:4px;top:2vh}
+ .storySource{position:static;align-items:start;flex-direction:column;gap:.35em;margin-top:1.4vh;font-size:clamp(12px,3.3vw,17px)}
+ #bank figure{width:100%;order:-1;margin-bottom:1.5vh}
+ #bank p{max-width:none}
+ #dispatch blockquote{font-size:clamp(22px,6.2vw,42px)}#dispatch blockquote span{display:block}
+ #dispatch h2{font-size:clamp(18px,4.8vw,32px)}
+ #dispatch strong{font-size:clamp(46px,12vw,88px);margin:.45em auto}
+ #returnMap{padding:.4em .55em}
+}
+@media(max-height:540px) and (orientation:landscape){
+ #story,.large #story{--body:clamp(13px,3.8vh,17px);--label:13px;--side:3.5vw}
+ #story article{padding-top:12vh;padding-bottom:15vh;min-height:max(100%,350px)}
+ #story .lantern{height:71vh;max-width:34%}
+ #story h2{font-size:6.6vh}#story p{margin-top:.6em;line-height:1.4}
+ .storySource{font-size:11px;bottom:2vh}
+ #dispatch blockquote{font-size:3.5vw}
+ #storyBtn{min-height:27px;font-size:12px;margin-top:0}
+}
+@media(max-width:720px){#chapters button.archive:after{position:absolute;bottom:1px}#storyBtn{font-size:13px;min-height:31px;margin-top:.5em}}
+[data-mode=model] #caption{text-wrap:balance}
+[data-mode=model] #legend{flex-wrap:wrap;gap:.25em 1.15em;max-width:93vw;background:#081718d9;padding:.45em .8em;border-radius:5px;font-variant-numeric:tabular-nums}
+[data-mode=model] #legend small{width:100%;color:#deded6;font-size:.8em}
+#legend .distance{border-top:4px dashed #87fff0}
+#legend .terrain{border-top:5px dotted #ffda72}
+[data-mode=model] #scale{display:none}
+@media(max-width:720px),(max-height:520px){
+ [data-mode=model] #legend{max-width:calc(100vw - 28px);gap:.14em 1em}
+ [data-mode=model] #legend small{font-size:11px}
+ [data-mode=model] #legend{column-gap:.6em}
+ [data-mode=model] #legend span{letter-spacing:-.02em}
+}
+[data-mode=field] #caption{max-width:min(30em,90vw);text-wrap:pretty}
+@media(max-height:520px){[data-mode=field] h1{font-size:22px}[data-mode=field] #date{font-size:12px}[data-mode=field] #legend{gap:.65em}}
+#locator{position:fixed;inset:auto var(--gap) calc(8.5em + 6%) auto;width:clamp(152px,15vw,310px);height:auto;border:1px solid #e8d4a278;border-radius:5px;pointer-events:none;box-shadow:0 4px 18px #06141280}
+.clean #locator{display:none}
+#engage{pointer-events:auto;display:flex;color:#ffe4a9;background:#461e17ec;border:1px solid #d7965caa;padding:.45em .8em;font-size:.91em;margin-top:.7em;min-height:34px;white-space:normal;text-align:left}
+#report{max-width:min(90vw,820px);font-size:clamp(16px,1.47vw,26px);line-height:1.6}
+#reportDate,#report details{color:var(--gold)}#report h2{font-family:STSong,serif;color:#fff6da}
+#report section{display:grid;grid-template-columns:1fr 1fr;gap:1.5em;margin:1.1em 0}
+#report section div{padding-top:.55em;border-top:3px solid #fb7356}#report section div+div{border-color:#85bbf7}
+#report section p{font-size:.93em}#report summary{cursor:pointer}#evidence{font-size:.84em;color:#ebeee5}
+@media(max-width:900px){#locator{width:128px;bottom:150px}}
+@media(max-width:550px){#locator{width:108px;bottom:149px}#engage{font-size:13px;margin-top:.3em;padding:.3em .55em;min-height:28px}#report section{grid-template-columns:1fr;gap:.7em}#report{padding:1em}}
+@media(max-height:520px){#locator{width:102px;bottom:108px}#engage{font-size:12px;margin-top:.15em;padding:.25em .5em;min-height:24px}}
+#report{max-width:min(91vw,950px);width:47em;max-height:90vh}
+#tallies div{display:grid;grid-template-columns:1fr 1fr;gap:1.1em}
+#tallies strong{color:#ffbd9f;border-top:3px solid #f47454;padding-top:.4em}
+#tallies strong+strong{color:#a6d7ff;border-color:#7bb8ff}
+#tallies small{display:block;color:#ddc9a3;margin:.8em 0 .17em;letter-spacing:.06em;font-size:.78em}
+#limits{font-size:.84em;color:#d1dbd8;border-top:1px solid #ffffff29;padding-top:.7em}
+#evidence{overflow-wrap:anywhere}#report details{font-size:.84em}
+@media(max-width:500px){#report{font-size:15px}#tallies div{gap:.7em}#report button{font-size:13px}#report h2{clear:both}#reportDate{font-size:13px}}
+@@CONSOLE_CSS@@
+</style></head>
+<body>
+<canvas id="map" aria-label="可拖动旋转、滚轮缩放的三维地形"></canvas><div class="scrim"></div><canvas id="labels" aria-hidden="true"></canvas>
+<header aria-live="polite"><div id="date"></div><h1 id="title"></h1><div id="caption"></div><button id="engage" hidden></button><button id="storyBtn" hidden title="打开史料 S" aria-controls="story"><span id="storyName"></span><small>S</small></button></header>
+<canvas id="locator" class="ui" width="540" height="360" hidden aria-label="全局位置和敌军调动方向"></canvas>
+<dialog id="report"><button id="reportBack">回到地图　Esc</button><div id="reportDate"></div><h2 id="reportName"></h2><p id="result"></p>
+<div id="tallies"></div><p id="limits"></p>
+<details><summary>查看出处与原文地址</summary><div id="evidence"></div></details></dialog>
+<div id="filmTools"><button id="filmPlay">暂停</button><button id="filmAgain">重播</button><button id="skip">跳过开场 →</button></div>
+<div id="tools">
+ <button id="leave" hidden title="返回原来的画面 Esc" data-icon="prev">返回课堂</button>
+ <button id="more" aria-haspopup="dialog" aria-controls="menu" aria-expanded="false" title="章节、总结和显示设置"><svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><circle cx="4" cy="12" r="1.35"/><circle cx="12" cy="12" r="1.35"/><circle cx="20" cy="12" r="1.35"/></svg>更多</button>
+</div>
+<dialog id="menu" aria-labelledby="menuTitle">
+ <div class="menuHead"><h2 id="menuTitle">讲课工具</h2><button id="menuClose" aria-label="关闭更多" title="关闭 Esc" autofocus><svg viewBox="0 0 24 24"><path d="M6 6 18 18M18 6 6 18"/></svg></button></div>
+ <div class="clips">
+  <button id="opening" data-icon="play" title="播放山河开场 I">山河开场 <small>10 秒</small></button>
+  <button id="conclude" data-icon="play" title="播放总结动画 End">总结动画 <small id="runTime"></small></button>
+ </div>
+ <h3 id="jumpLabel">跳转章节</h3>
+ <nav id="chapters" aria-label="战役章节"></nav>
+ <h3>专题讲解</h3>
+ <div id="modes" class="menuGrid">
+  <button id="deploy" title="部署与动向 D">军团部署</button>
+  <button id="review" title="逐步复盘 V">逐步复盘</button>
+  <button id="model" title="A* 模型对照 A">模型对照</button>
+ </div>
+ <h3>放映设置</h3>
+ <div class="menuGrid">
+  <button id="full" title="切换全屏 F" data-icon="full"><span>全屏</span></button>
+  <button id="large" title="大字 L" data-icon="large" aria-pressed="false">大字</button>
+  <button id="clean" title="纯净画面 H" data-icon="clean">纯净</button>
+  <button id="reset" title="恢复机位 R" data-icon="reset">复位</button>
+  <button id="rate" title="调整速度 − / +" aria-label="切换回放速度"></button>
+  <button id="eco" title="运动时降低分辨率 G" aria-pressed="false">轻量</button>
+ </div>
+ <button id="help" title="查看操作、史料与地形说明 ?" data-icon="help">操作与资料来源</button>
+</dialog>
+<div id="compass" class="ui"><svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="29" stroke="#ffedbd80" stroke-width=".9"/><path stroke="none" fill="#ffefc8" d="M32 16 23 47 32 41 41 47Z"/><path stroke="none" fill="#c87552" d="M32 16V41L41 47Z"/><text x="32" y="10" font-family="Georgia" font-size="14" fill="#fff3d4" font-weight="bold" stroke="none" text-anchor="middle">N</text></svg></div>
+<div id="legend" class="ui"></div><div id="scale" class="ui"><span id="length"></span><i></i></div>
+<footer>
+ <div id="lectureRail" aria-hidden="true"><i></i></div>
+ <div id="controls">
+  <div id="position"><span id="count"></span><span id="chapter"></span><span id="state"></span></div>
+  <div class="group">
+   <button id="prev" title="上一镜 ←" aria-label="上一镜" data-icon="prev"><span class="word">上一镜</span></button>
+   <button id="play" title="暂停或继续 空格"></button>
+   <button id="next" title="下一镜 →">下一镜 <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 12h17M14 5l7 7-7 7"/></svg></button>
+  </div>
+ </div>
+</footer>
+<section id="finale" hidden aria-label="四渡赤水总结动画">
+ <div id="closingInk" aria-hidden="true"></div>
+ <div class="finalCopy" aria-live="polite" aria-atomic="true">
+  <div id="finalKicker">四渡赤水</div>
+  <div id="finalText"><p id="finalDate"></p><h2 id="finalTitle"></h2><p id="finalCaption"></p>
+   <ol id="crossingList" hidden>
+    <li><b>一渡</b><i>←</i><span>撤出土城，转向扎西</span></li>
+    <li><b>二渡</b><i>→</i><span>回师黔北，再占遵义</span></li>
+    <li><b>三渡</b><i>←</i><span>茅台西渡，调动追兵</span></li>
+    <li><b>四渡</b><i>→</i><span>向西佯进，主力东返</span></li>
+   </ol>
+  </div>
+ </div>
+ <div id="closingLegend"><span>红军主力</span><span>国民党军</span><span>佯动</span><small>路线示意</small></div>
+ <div id="finalFoot">
+  <div id="finalProgress" role="progressbar" aria-label="总结进度" aria-valuemin="0" aria-valuemax="100"><i></i></div>
+  <div class="finalButtons">
+   <button id="exitFinal" data-icon="prev" title="返回进入前的画面 Esc">返回课堂</button>
+   <span id="finalClock"></span>
+   <button id="toggleFinal"></button>
+   <button id="finishFinal" title="跳到总结全图 →">看全图 <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 12h17M14 5l7 7-7 7"/></svg></button>
+  </div>
+ </div>
+</section>
+<button id="resume" title="恢复界面 H" data-icon="clean">恢复</button>
+<section id="story" role="region" aria-label="随堂史料" hidden>
+ <div class="storyHead"><span id="origin"></span><button id="returnMap" title="返回原机位 S / Esc">返回沙盘 <small>Esc</small></button></div>
+ <article id="night" hidden>
+  <div class="nightCopy">
+   <div class="storyDate">1935 年 3 月 10 日夜至 11 日凌晨</div>
+   <h2>苟坝的那盏马灯</h2>
+   <div class="location">贵州遵义　枫香镇苟坝村</div>
+   <p>白天，会议决定进攻打鼓新场。<br>深夜，毛泽东提着马灯去找周恩来，<br class="wide">建议暂缓发令。</p>
+   <p>毛泽东、周恩来、朱德连夜再议。<br>次日清晨，会议结合新情报，<br class="wide">改变了原定的进攻决定。</p>
+  </div>
+  @@LANTERN@@
+  <div class="storySource">据王均伟《1935年春夜苟坝那盏马灯》<span>马灯为原创示意</span></div>
+ </article>
+ <article id="bank" hidden>
+  <div class="bankCopy">
+   <div class="storyDate">现代实景　·　2016 年 8 月 5 日</div>
+   <h2>茅台河岸</h2>
+   <div class="location">贵州仁怀　茅台镇赤水河畔</div>
+   <p>三渡赤水时，红军从茅台一带向西渡河。</p>
+   <p>眼前的桥梁和沿岸建筑摄于 2016 年，不能据此还原当年的渡口。</p>
+  </div>
+  <figure><img id="bankPhoto" alt="2016 年的茅台镇赤水河岸，近处是石栏，河上有红色拱桥，对岸房屋依山而建。"><figcaption>取景位置　27.8575° N　106.3695° E</figcaption></figure>
+  <div class="storySource">摄影　Wahsaw<span>Wikimedia Commons　·　CC0 1.0</span></div>
+ </article>
+ <article id="dispatch" hidden>
+  <div class="wireCopy">
+   <div class="storyDate">1935 年 3 月 20 日　17 时</div>
+   <h2>《四渡赤水河的行动部署》</h2>
+   <blockquote><span>我野战军决秘密、迅速、</span>坚决出敌不备<strong>折而东向</strong></blockquote>
+  </div>
+  <div class="storySource">引自桂腾飞《四渡赤水，以少胜多的光辉典范》<span>参见四渡赤水纪念馆《四渡赤水中的无线电技术侦察》</span></div>
+ </article>
+</section>
+<dialog id="info"><button id="close">关闭</button><h2>教师操作</h2>
+<p id="fsNotice" hidden>浏览器限制了页面全屏，请使用浏览器菜单中的全屏功能。</p>
+<p>从全景点“开始讲解”，以后按 → 或点金色按钮。每镜自动停稳。支持翻页笔的 Page Down 和 Page Up。</p>
+<p>第 22 镜点“播放总结”，或在任意一镜点“更多”里的“总结动画”（End）。48 秒无声回顾，片尾自动定格。空格暂停或继续，← 回看上一段，B 重播，→ 看全图，Esc 回原处。</p>
+<p>按 D 从当前进度切入部署，或在全景按 D 从遵义北上开始。按数字 5 再按 D，可从川南集结连续讲五幕。</p>
+<p>→ 顺序讲解。蓝带表示国民党军防堵方向，蓝箭头表示调动，均非封闭边界。右下全局图北朝上。战点出现时按 K 或点击战报查看双方、统计范围和出处，再按 K 或 Esc 返回。</p>
+<p>D 部署与动向，← → 逐幕，空格暂停，B 重播，C 在全局对照围堵与脱离，在川南近景对照佯进与分渡，D 或 Esc 返回。旗帜表示红军，蓝菱形表示敌军，盾形表示阻击或掩护。色带只示活动方向，不表示控制范围。</p>
+<p>V 四渡复盘，A 模型对照。← → 逐步切换，也可在“更多”里跳转。再按同键或 Esc 返回原课堂进度。可在两种模式间直接切换。</p>
+<details><summary>A* 模型的计算与限制</summary><p>经典路径搜索，非生成式模型。土城西岸附近至扎西附近，固定同一片约 500 米的现代高程网格，允许走相邻八格。青色虚线最小化平面路程，金色点线最小化路程 + 10 × 累计升降，均按公里计。累计升降把沿途每一步上升和下降的绝对高度相加，与海拔、净爬升不同。计算用原始米数，未放大。10 是教学假设。窗口避开图中河段，未建模小河、道路、敌情、时间和决策。红线只示历史方向，模型不还原行军或预测胜负。</p></details>
+<p>全景页打开“更多”选“山河开场”或按 I。空格暂停或继续，B 重播，Esc 或 → 直达全景。开场约 10 秒，独立于讲解倍速。系统偏好减少动态时默认直接看全景，可主动选择播放。</p>
+<p>在“更多”里选择轻量模式，运动时降低分辨率与网格精度，暂停后恢复主网格。</p>
+<p>← → 切换分镜　空格 暂停或继续　B 重播本镜<br>C 在 3 月 20 日与 21–22 日之间定格对照<br>数字 0 – 5 跳转章节　− / + 调速　R 恢复机位<br>H 纯净画面　F 全屏　L 大字　? 说明　Esc 退出</p>
+<p>拖动旋转，滚轮或双指缩放。右键拖动或按住 Shift 拖动平移。每镜结束自动停留。三渡、佯进与四渡共享机位，手调后可按 R 复位。</p>
+<p>“更多”中的章节旁金色菱形表示有史料。再占遵义后看苟坝，三渡看茅台，佯进及阻击时看电令。点击标题下方的史料入口或按 S 查看，再按 S 或 Esc 原位返回。按 → 直接继续下一镜。三渡时也能点击“茅台”地名看照片。</p>
+<details><summary>各渡部署依据与图示范围</summary>
+<p>一渡分工取 1 月 29 日电令，军委部分梯队实际从土城过河。二渡采用 2 月 18–21 日口径，军委纵队经九溪口，红三军团先遣部队从二郎滩渡河。参见四渡赤水纪念馆吴林侠《一封迟了的电报》《九溪口渡口》《二渡赤水渡口——二郎滩》。</p>
+<p>1 月下旬外围及 3 月 22 日调动据四渡赤水纪念馆《四渡赤水中的无线电技术侦察》，叙永与扎西参《二渡赤水巧用兵》。3 月 20 日据中红网所录双方电令。赤水镇指毕节以北方向，非赤水县。防堵、接防与集结为命令或估计，不表示部队均已到位。近景小图红点为讲解进度示意。</p>
+<p>三渡按 3 月 16 日西渡部署示意，见《建党以来重要文献选编》第十二册第 131–132 页。四渡分工、迟滞任务和留桥按 3 月 20 日 17 时部署，见中红网《一滩一渡，淬火精钢》所录电文。军委纵队经九溪口及 22 日渡毕据纪念馆《四渡赤水中的无线电技术侦察》。红一军团主力奉命向淋滩（另作林滩）转移，短箭头仅示转向。同日另电对佯进团后续渡点有不同安排，图中不指定其最终渡点。</p>
+<p>地图择要标示。军团标识与区域只说明方向和任务，非精确阵位。箭头逐支出现便于讲解，不代表各部渡河的确切先后，也不能由色带大小推算兵力。色淡为此前动向。详细出处与差异见随附源码中的使用与数据说明。</p></details>
+<details id="sources"><summary>史料出处与照片许可</summary>
+<p>苟坝夜议据王均伟《1935年春夜苟坝那盏马灯》，《中国青年报》2016 年 10 月 17 日，中央党史和文献研究院网站转载。马灯为原创矢量示意，背景沿用沙盘，未复原会址实景。<br>https://www.dswxyjy.org.cn/n1/2019/0625/c219021-31193895.html</p>
+<p>贵州仁怀茅台镇赤水河岸。Wahsaw，2016 年 8 月 5 日，Wikimedia Commons，CC0 1.0。完整保留原始照片。坐标指现代相机位置。<br>https://commons.wikimedia.org/wiki/File:Chishui_River_Bank_in_Maotai%28Moutai%29_Town,_Renhuai_City,_Zunyi,_Guizhou.jpg<br>https://creativecommons.org/publicdomain/zero/1.0/</p>
+<p>3 月 20 日部署按桂腾飞《四渡赤水，以少胜多的光辉典范》，《光明日报》2026 年 9 月 30 日引文节录，重排并标色。另参曹冶《四渡赤水中的无线电技术侦察》，四渡赤水纪念馆。<br>https://www.dswxyjy.org.cn/n1/2026/0930/c244516-40808291.html<br>https://www.sdcs1935.com/html/yanjiu/sdcs/201901/0f99e5cb8040ad58.shtml</p>
+</details><h3>地形与史实边界</h3>
+<p>北纬 26° – 30°，东经 104° – 108° 的现代地表模型。原始格距约 90 米，显示网格约 500 米，高度放大 3.2 倍，开场茅台河谷采用局部 90 米网格，轻量模式运动时暂用较疏网格。比例尺按画面中心附近横向估算。</p>
+<p>渡口表示附近河段。河线按现代高程谷底拟合，仅显示相关河段。城镇采用近似位置。行军、佯动、追兵、时间压缩和图外方向均为教学示意，不代表实测路径、兵力或速度。全景为地理导览。</p>
+<details><summary>数据来源与许可</summary><p>Copernicus DEM GLO-90 via AWS Open Data. Produced using Copernicus WorldDEM-90 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved.</p><p>地名参考 GeoNames.org，CC BY 4.0，已选取和调整位置。https://creativecommons.org/licenses/by/4.0/</p><pre>@@LICENSE@@</pre></details>
+</dialog>
+<div id="loading">正在载入本地高程与地形光影…</div>
+<section id="fallback" hidden><h2>三维沙盘暂时无法显示</h2><p id="reason"></p><p>请尝试允许硬件加速的新版浏览器，或将原版放在本文件旁直接打开。</p><a href="./四渡赤水3D沙盘.html">打开原版离线沙盘 →</a></section>
+<script>@@THREE@@</script>
+<script>
+'use strict';
+const bankImage='data:image/jpeg;base64,@@PHOTO@@'
+const data=@@DATA@@;
+@@SCENES@@
+@@SEARCH@@
+@@FIELD@@
+@@REVIEW@@
+@@BATTLES@@
+@@CAMPAIGN@@
+@@CONSOLE@@
+@@FINALE@@
+@@APP@@
+</script>
+</body></html>
